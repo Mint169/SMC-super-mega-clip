@@ -96,6 +96,8 @@ pub struct Settings {
     pub gdrive_local_sync_dir: String,
     pub update_manifest_url: String,
     pub run_on_startup: bool,
+    /// Start elevated so global shortcuts work inside games that run as administrator.
+    pub run_as_admin: bool,
     /// 0: all on one page.
     pub clips_per_page: i64,
     pub favorites: Vec<String>,
@@ -230,6 +232,7 @@ impl Default for Settings {
             gdrive_local_sync_dir: String::new(),
             update_manifest_url: DEFAULT_UPDATE_URL.into(),
             run_on_startup: false,
+            run_as_admin: false,
             clips_per_page: 18,
             favorites: vec![],
             auto_cleanup_gb: 0.0,
@@ -329,7 +332,7 @@ const KNOWN: &[&str] = &[
     "auto_sort_by_game", "toast_notifications", "quiet_sound", "ui_sounds", "hover_preview", "scrub_sound", "mpc_fullscreen",
     "follow_mouse_monitor", "track_pc_time", "clips_import_mode", "imported_clips", "added_pictures", "picture_folders",
     "gdrive_folder_name", "gdrive_auto_upload", "gdrive_delete_after_upload",
-    "gdrive_local_sync_dir", "update_manifest_url", "run_on_startup", "clips_per_page",
+    "gdrive_local_sync_dir", "update_manifest_url", "run_on_startup", "run_as_admin", "clips_per_page",
     "favorites", "auto_cleanup_gb", "track_labels", "theme_id", "mic_noise_suppression",
     "audio_mode", "audio_mic_device", "audio_game_exe", "audio_exclude_exes",
     "audio_levels", "audio_tracks", "share_service", "discord_webhook", "first_use", "rated", "games_sorted_out", "own_engine", "shot_size",
@@ -415,6 +418,7 @@ impl Settings {
         rd_str(root, "gdrive_local_sync_dir", &mut s.gdrive_local_sync_dir);
         rd_str(root, "update_manifest_url", &mut s.update_manifest_url);
         rd_bool(root, "run_on_startup", &mut s.run_on_startup);
+        rd_bool(root, "run_as_admin", &mut s.run_as_admin);
         rd_i64(root, "clips_per_page", &mut s.clips_per_page);
         rd_strs(root, "favorites", &mut s.favorites);
         rd_f64(root, "auto_cleanup_gb", &mut s.auto_cleanup_gb);
@@ -659,6 +663,7 @@ impl Settings {
             ("gdrive_local_sync_dir".into(), st(&self.gdrive_local_sync_dir)),
             ("update_manifest_url".into(), st(&self.update_manifest_url)),
             ("run_on_startup".into(), Value::Bool(self.run_on_startup)),
+            ("run_as_admin".into(), Value::Bool(self.run_as_admin)),
             ("clips_per_page".into(), Value::Int(self.clips_per_page)),
             ("favorites".into(), strs(&self.favorites)),
             ("auto_cleanup_gb".into(), Value::Float(self.auto_cleanup_gb)),

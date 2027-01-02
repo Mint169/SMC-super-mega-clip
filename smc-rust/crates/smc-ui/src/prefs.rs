@@ -330,6 +330,8 @@ impl App {
         ui.set_preview(s.hover_preview);
         ui.set_track(s.track_pc_time);
         ui.set_startup(starts_with_windows());
+        ui.set_run_as_admin(s.run_as_admin);
+        ui.set_is_admin(smc_win::admin::is_elevated());
         ui.set_explorer(in_explorer_menu());
         ui.set_crashed(self.crash_note().is_some());
 
@@ -610,7 +612,7 @@ impl App {
     }
 
     /// Some settings restart the recorder, which would end a recording.
-    fn may_restart(&self) -> bool {
+    pub(crate) fn may_restart(&self) -> bool {
         let free = self.recording_since.get().is_none();
         if !free {
             self.toast(Kind::Info, "Stop the recording first", "This setting restarts the recorder");
@@ -1105,6 +1107,11 @@ impl App {
         });
         p.on_switch(|which| {
             with_app(|a| {
+                if which == 13 {
+                    let on = !a.settings.borrow().run_as_admin;
+                    a.set_run_as_admin(on);
+                    return;
+                }
                 if matches!(which, 0 | 9) && !a.may_restart() {
                     return;
                 }
@@ -1161,6 +1168,7 @@ impl App {
         p.on_add_app_track(|row| with_app(|a| a.add_app_track(row as usize)));
         p.on_add_manual_track(|text| with_app(|a| a.add_manual_track(&text)));
         p.on_leave(|| with_app(App::ask_leave));
+        p.on_restart_as_admin(|| with_app(App::restart_as_admin));
         p.on_setup(|| with_app(App::open_setup));
         p.on_open_data(|| with_app(|a| a.open_in_explorer(&a.data)));
         p.on_pick_theme(|i| {

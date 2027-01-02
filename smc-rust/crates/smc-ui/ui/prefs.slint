@@ -42,7 +42,8 @@ export global Prefs {
     callback set-second-time(string); callback quick-second-time(int);
     in property <bool> own-engine; in property <string> own-engine-note; in property <string> engine-advice;
     callback switch(int);
-    in property <bool> startup; in property <bool> explorer; in property <bool> crashed;
+    in property <bool> startup; in property <bool> run-as-admin; in property <bool> is-admin; in property <bool> explorer; in property <bool> crashed;
+    callback restart-as-admin();
     in property <string> version; in property <string> update-text; in property <string> update-ready; in property <bool> update-busy;
     callback look-for-update(); callback update-now(); callback whats-new(); callback open-crash();
     callback setup(); callback leave(); callback open-data(); callback pick-theme(int);
@@ -578,6 +579,18 @@ component GeneralTab inherits VerticalLayout {
     Card {
         title: "Windows";
         SwitchLine { title: "Start SMC with Windows"; sub: "Quietly, next to the clock."; checked: Prefs.startup; clicked => { Prefs.switch(5); } }
+        SwitchLine {
+            title: "Run as administrator";
+            sub: Prefs.is-admin
+                ? "Running as administrator. Shortcuts work inside admin games, and Start with Windows launches without a UAC prompt."
+                : "Lets your shortcuts work inside games that run as administrator. Starts without a UAC prompt when Start SMC with Windows is on.";
+            checked: Prefs.run-as-admin;
+            clicked => { Prefs.switch(13); }
+        }
+        if Prefs.run-as-admin && !Prefs.is-admin : HorizontalLayout {
+            alignment: start;
+            ToolButton { height: 30px; text: "Restart as administrator now"; clicked => { Prefs.restart-as-admin(); } }
+        }
         SwitchLine { title: "Show “Play Fullscreen in SMC” when I right-click a video"; sub: "SMC is always in “Open with”. This adds it to the menu itself; Windows 11 hides it behind “Show more options”."; checked: Prefs.explorer; clicked => { Prefs.switch(6); } }
     }
     Card {

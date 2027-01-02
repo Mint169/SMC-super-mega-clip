@@ -90,6 +90,7 @@ impl App {
             Err(e) => self.toast(Kind::Problem, "No tray icon", &e.to_string()),
         }
         self.offer_for_videos();
+        self.sync_admin_autostart();
         self.show_usage();
         self.usage.start();
         self.tell_about_crash();
